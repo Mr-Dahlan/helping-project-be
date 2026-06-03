@@ -9,15 +9,37 @@ class ServiceService
 {
     public function getAll()
     {
-        return Layanan::where('user_id', Auth::id())
+        $user = Auth::user();
+
+        $query = Layanan::query();
+
+        // ✅ cashier hanya miliknya
+        if ($user->role !== 'admin') {
+            $query->where(
+                'user_id',
+                $user->id
+            );
+        }
+
+        return $query
             ->latest()
             ->get();
     }
 
     public function findById($id)
     {
-        return Layanan::where('user_id', Auth::id())
-            ->findOrFail($id);
+        $user = Auth::user();
+
+        $query = Layanan::query();
+
+        if ($user->role !== 'admin') {
+            $query->where(
+                'user_id',
+                $user->id
+            );
+        }
+
+        return $query->findOrFail($id);
     }
 
     public function create(array $data)
@@ -25,25 +47,42 @@ class ServiceService
         return Layanan::create([
             'user_id' => Auth::id(),
 
-            'nama_layanan' => $data['nama_layanan'],
-            'kategori' => $data['kategori'],
-            'harga' => $data['harga'],
-            'satuan' => $data['satuan'],
-            'deskripsi' => $data['deskripsi'] ?? null,
+            'nama_layanan' =>
+                $data['nama_layanan'],
+
+            'kategori' =>
+                $data['kategori'],
+
+            'harga' =>
+                $data['harga'],
+
+            'satuan' =>
+                $data['satuan'],
+
+            'deskripsi' =>
+                $data['deskripsi'] ?? null,
         ]);
     }
 
     public function update($id, array $data)
     {
-        $service = Layanan::where('user_id', Auth::id())
-            ->findOrFail($id);
+        $service = $this->findById($id);
 
         $service->update([
-            'nama_layanan' => $data['nama_layanan'],
-            'kategori' => $data['kategori'],
-            'harga' => $data['harga'],
-            'satuan' => $data['satuan'],
-            'deskripsi' => $data['deskripsi'] ?? null,
+            'nama_layanan' =>
+                $data['nama_layanan'],
+
+            'kategori' =>
+                $data['kategori'],
+
+            'harga' =>
+                $data['harga'],
+
+            'satuan' =>
+                $data['satuan'],
+
+            'deskripsi' =>
+                $data['deskripsi'] ?? null,
         ]);
 
         return $service;
@@ -51,8 +90,7 @@ class ServiceService
 
     public function delete($id)
     {
-        $service = Layanan::where('user_id', Auth::id())
-            ->findOrFail($id);
+        $service = $this->findById($id);
 
         $service->delete();
 
